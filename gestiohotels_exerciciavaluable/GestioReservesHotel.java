@@ -100,7 +100,7 @@ public class GestioReservesHotel {
                 break;
 
             case 2:
-                System.out.println("Alliberar habitacio");
+                alliberarHabitacio();
                 break;
 
             case 3:
@@ -108,11 +108,11 @@ public class GestioReservesHotel {
                 break;
 
             case 4:
-                System.out.println("Obtindre reserva");
+                obtindreReserva();
                 break;
 
             case 5:
-                System.out.println("Obtindre reserves per tipus");
+                obtindreReservaPerTipus();
                 break;
 
             case 6:
@@ -140,13 +140,6 @@ public class GestioReservesHotel {
         System.out.println("Estandard: " + lliuresEstandard + " lliures, " + ocupadesEstandard + " ocupades");
         System.out.println("Suite: " + lliuresSuite + " lliures, " + ocupadesSuite + " ocupades");
         System.out.println("Deluxe: " + lliuresDeluxe + " lliures, " + ocupadesDeluxe + " ocupades");
-
-        int opcio = -1;
-
-        while (opcio != 0) {
-            System.out.print("0. Sortir: ");
-            opcio = teclat.nextInt();
-        }
     }
 
     static void reservarHabitacio() {
@@ -256,5 +249,112 @@ public class GestioReservesHotel {
         }
 
         return codi;
+    }
+
+    static void alliberarHabitacio() {
+
+        System.out.println("----- Alliberar habitacio -----");
+        System.out.println("0. Sortir");
+        System.out.print("Introdueix el codi de reserva: ");
+
+        int codi = teclat.nextInt();
+
+        if (codi == 0) {
+            return;
+        }
+
+        if (reserves.containsKey(codi)) {
+
+            String tipus = reserves.get(codi);
+
+            reserves.remove(codi);
+            preusReserves.remove(codi);
+            serveisReserves.remove(codi);
+
+            int lliures = disponibilitat.get(tipus);
+            disponibilitat.put(tipus, lliures + 1);
+
+            System.out.println("Habitacio alliberada");
+
+        } else {
+
+            System.out.println("Codi de reserva no trobat.");
+        }
+    }
+
+    static void obtindreReserva() {
+
+        System.out.println("----- Consultar reserva -----");
+        System.out.println("0. Sortir");
+        System.out.print("Introdueix el codi de reserva: ");
+
+        int codi = teclat.nextInt();
+
+        if (codi == 0) {
+            return;
+        }
+
+        if (reserves.containsKey(codi)) {
+
+            String tipus = reserves.get(codi);
+            double preu = preusReserves.get(codi);
+            ArrayList<String> serveis = serveisReserves.get(codi);
+
+            System.out.println("Codi de reserva: " + codi);
+            System.out.println("Tipus d'habitacio: " + tipus);
+            System.out.println("Serveis: " + serveis);
+            System.out.printf("Preu total: %.2f euros%n", preu);
+
+        } else {
+
+            System.out.println("Codi de reserva no trobat.");
+        }
+    }
+
+    static void obtindreReservaPerTipus() {
+
+        String[] tipusHabitacions = {"Estandard", "Suite", "Deluxe"};
+
+        System.out.println("----- Consultar reserves per tipus -----");
+        System.out.println("1. Estandard");
+        System.out.println("2. Suite");
+        System.out.println("3. Deluxe");
+        System.out.println("0. Sortir");
+        System.out.print("Selecciona un tipus: ");
+
+        int opcio = teclat.nextInt();
+
+        if (opcio == 0) {
+            return;
+        }
+
+        if (opcio < 1 || opcio > 3) {
+            System.out.println("Opcio incorrecta");
+            return;
+        }
+
+        String tipus = tipusHabitacions[opcio - 1];
+
+        boolean trobada = false;
+
+        System.out.println("Reserves de tipus: " + tipus);
+
+        for (int codi : reserves.keySet()) {
+
+            if (reserves.get(codi).equals(tipus)) {
+
+                System.out.println("Codi de reserva: " + codi);
+                System.out.println("Tipus d'habitacio: " + tipus);
+                System.out.println("Serveis: " + serveisReserves.get(codi));
+                System.out.printf("Preu total: %.2f euros%n", preusReserves.get(codi));
+                System.out.println("--------------------");
+
+                trobada = true;
+            }
+        }
+
+        if (!trobada) {
+            System.out.println("No hi ha reserves d'aquest tipus");
+        }
     }
 }
